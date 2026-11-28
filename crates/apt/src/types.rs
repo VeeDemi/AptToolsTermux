@@ -1,10 +1,11 @@
+use serde::{Serialize, Deserialize};
 //! In-memory data model for an APT movie, independent of the on-disk layout
 //! (pointer size / decoupled variant).
 
 use crate::actions::ActionStream;
 
 /// Pointer size an `.apt`/`.const` pair was built for.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PtrSize {
     Four,
     Eight,
@@ -31,7 +32,7 @@ impl PtrSize {
 /// Classic (Zero Hour / BFME era) files carry a short tag (`"Apt Data:6\x1a"`);
 /// missing fields default to non-decoupled, SWF 6, 4-byte pointers — exactly
 /// as the engine's sniffing does.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Header {
     pub decoupled: bool,
     pub swf_version: u8,
@@ -45,7 +46,7 @@ pub const FUNC_POOL_ITEMS_MAGIC: u32 = 0x9876_5432;
 pub const FUNC_POOL_ARRAY_MAGIC: u32 = 0x1234_5678;
 
 /// 2D axis-aligned rectangle (pixels).
-#[derive(Debug, Clone, Copy, PartialEq, Default)]
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Default)]
 pub struct Rect {
     pub left: f32,
     pub top: f32,
@@ -54,7 +55,7 @@ pub struct Rect {
 }
 
 /// 2x3 affine transform: `[a b; c d]` + translation `(tx, ty)`.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq)]
 pub struct Matrix {
     pub a: f32,
     pub b: f32,
@@ -78,7 +79,7 @@ impl Default for Matrix {
 }
 
 /// Color transform as float arrays: per-channel scale and translate (ARGB order).
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq)]
 pub struct FloatCxForm {
     pub scale: [f32; 4],
     pub translate: [f32; 4],
@@ -95,7 +96,7 @@ impl Default for FloatCxForm {
 
 /// Color transform packed as two u32s, one byte per ARGB channel.
 /// Scale bytes map `byte/254` to a multiplier; bias bytes are additive 0-255.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq)]
 pub struct PackedCxForm {
     pub scale: u32,
     pub bias: u32,
@@ -111,7 +112,7 @@ impl Default for PackedCxForm {
 }
 
 /// A constant value as stored in the `.const` table / pushed by actions.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub enum Value {
     Undefined,
     String(String),
@@ -124,7 +125,7 @@ pub enum Value {
 }
 
 /// The root Animation character: the movie itself.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct Movie {
     pub frames: Vec<Frame>,
     /// One slot per character ID. Index 0 is the root itself (`CharacterSlot::Root`).
@@ -136,7 +137,7 @@ pub struct Movie {
     pub exports: Vec<Export>,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub enum CharacterSlot {
     /// Slot 0: the root animation itself.
     Root,
@@ -154,7 +155,7 @@ impl CharacterSlot {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct Import {
     /// Base name of the movie to import from.
     pub movie: String,
@@ -164,14 +165,14 @@ pub struct Import {
     pub character_id: u32,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct Export {
     pub name: String,
     /// Exported character ID.
     pub character_id: u32,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub enum Character {
     Shape(Shape),
     /// EditText.
@@ -223,7 +224,7 @@ impl Character {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct Shape {
     pub bounds: Rect,
     /// Decoupled files only: the bitmap character ID backing this shape
@@ -231,7 +232,7 @@ pub struct Shape {
     pub bitmap_character_id: Option<u16>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TextAlignment {
     Left = 0,
     Right = 1,
@@ -253,7 +254,7 @@ impl TextAlignment {
 }
 
 /// EditText character.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct Text {
     pub bounds: Rect,
     /// Character ID of the Font.
@@ -270,14 +271,14 @@ pub struct Text {
     pub variable: String,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct Font {
     pub name: String,
     /// Character indices of the glyph Shape characters.
     pub glyphs: Vec<u32>,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct Button {
     pub is_menu: bool,
     pub hit_test_bounds: Rect,
@@ -290,7 +291,7 @@ pub struct Button {
 }
 
 /// Bit flags for `ButtonRecord::states`: Up=1, Over=2, Down=4, HitTest=8.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct ButtonRecord {
     pub states: i32,
     /// Character index displayed for these states.
@@ -302,14 +303,14 @@ pub struct ButtonRecord {
 
 /// `conditions` is an `AptActionConditionFlag` mask; the key code lives in
 /// bits 9-15 (mask 0xFE00).
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct ButtonAction {
     pub conditions: i32,
     pub actions: ActionStream,
 }
 
 /// Character indices of transition sounds; 0 = none.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct ButtonSounds {
     pub over_up_to_idle: u32,
     pub idle_to_over_up: u32,
@@ -317,25 +318,25 @@ pub struct ButtonSounds {
     pub over_down_to_over_up: u32,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct Sprite {
     pub frames: Vec<Frame>,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct Morph {
     pub start_character_id: u32,
     pub end_character_id: u32,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct StaticText {
     pub bounds: Rect,
     pub matrix: Matrix,
     pub records: Vec<StaticTextRecord>,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct StaticTextRecord {
     pub font_id: i32,
     pub cxform: FloatCxForm,
@@ -346,18 +347,18 @@ pub struct StaticTextRecord {
 }
 
 /// `index` indexes the font's glyph array; `advance` moves the pen.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct GlyphEntry {
     pub index: i16,
     pub advance: i16,
 }
 
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Default)]
 pub struct Frame {
     pub controls: Vec<Control>,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub enum Control {
     Action(ActionStream),
     FrameLabel(String),
@@ -396,7 +397,7 @@ impl Control {
 
 /// PlaceObject2 / PlaceObject3. Serialized as PlaceObject3 iff `blend_mode`
 /// or `filters` is set.
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Default)]
 pub struct PlaceObject {
     /// `Move` flag: modify the object at `depth` instead of placing a new one.
     pub is_move: bool,
@@ -423,14 +424,14 @@ impl PlaceObject {
 
 /// `triggers` is an `AptEventActionFlag` mask (OnLoad=1, EnterFrame=2, ...,
 /// KeyPress=0x20000, Construct=0x40000, Wheel=0x80000).
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct EventAction {
     pub triggers: i32,
     pub key_code: i32,
     pub actions: ActionStream,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub enum Filter {
     DropShadow {
         color: u32,

@@ -1,3 +1,4 @@
+use serde::{Serialize, Deserialize};
 //! APT ActionScript bytecode: decoding and encoding of action streams.
 //!
 //! A stream is `[opcode: u8][payload]*` terminated by `End` (0x00). APT keeps
@@ -13,13 +14,13 @@ use crate::Result;
 
 /// A decoded action stream. The terminating `End` is stored explicitly (as are
 /// any `End`s inside function bodies), so encoding is verbatim.
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Default)]
 pub struct ActionStream {
     pub instructions: Vec<Instruction>,
 }
 
 /// Where a caught exception goes for `Try`.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub enum CatchVar {
     Register(u8),
     Variable(String),
@@ -29,7 +30,7 @@ pub enum CatchVar {
 /// enclosing stream (an index equal to `instructions.len()` means "past the
 /// end"); byte deltas are recomputed on encode, which is what makes streams
 /// portable across pointer sizes.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub enum Instruction {
     End,
     /// Any opcode without payload (standard SWF ops and EA shorthands).
@@ -103,7 +104,7 @@ pub enum Instruction {
     PushRegister(u8),
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PushStringKind {
     Push,      // 0xA1
     GetVar,    // 0xA4
@@ -112,7 +113,7 @@ pub enum PushStringKind {
     SetMember, // 0xA7
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DictRefKind {
     PushByte,         // 0xA2 (1-byte index)
     PushWord,         // 0xA3 (2-byte index)

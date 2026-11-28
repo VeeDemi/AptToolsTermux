@@ -46,7 +46,8 @@ jobs:
             --target aarch64-linux-android \
             -p aptinfo \
             -p apt2swf \
-            -p swf2apt
+            -p swf2apt \
+            -p aptproject
 
       - name: Package binaries
         run: |
@@ -54,6 +55,7 @@ jobs:
           cp target/aarch64-linux-android/release/aptinfo apttools-android-arm64/
           cp target/aarch64-linux-android/release/apt2swf apttools-android-arm64/
           cp target/aarch64-linux-android/release/swf2apt apttools-android-arm64/
+          cp target/aarch64-linux-android/release/aptproject apttools-android-arm64/
           cd apttools-android-arm64
           zip -9 ../apttools-android-arm64.zip *
 

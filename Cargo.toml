@@ -8,6 +8,7 @@ members = [
     "crates/apt2swf",
     "crates/aptinfo",
     "crates/aptview",
+    "crates/aptproject",
 ]
 
 [workspace.package]
@@ -28,3 +29,7 @@ byteorder = "1"
 flate2 = "1"
 log = "0.4"
 env_logger = "0.11"
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+

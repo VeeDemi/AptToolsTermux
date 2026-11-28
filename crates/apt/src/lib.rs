@@ -25,10 +25,11 @@ pub use types::*;
 
 pub type Result<T> = std::result::Result<T, Error>;
 
+use serde::{Serialize, Deserialize};
 use std::path::{Path, PathBuf};
 
 /// A fully loaded APT movie: parsed `.apt` + `.const` pair.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct AptFile {
     /// Header info as found in / destined for the `.apt` tag.
     pub header: Header,
