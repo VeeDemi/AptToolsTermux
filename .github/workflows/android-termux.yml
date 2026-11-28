@@ -1,0 +1,59 @@
+name: Android ARM64 Termux Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'crates/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - '.github/workflows/android-termux.yml'
+
+jobs:
+  build:
+    name: Build AptTools for Android ARM64
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Android NDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: ndk;27.2.12479018
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Configure Android linker
+        run: |
+          echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang" >> $GITHUB_ENV
+
+      - name: Build AptTools
+        run: |
+          cargo build --release \
+            --target aarch64-linux-android \
+            -p aptinfo \
+            -p apt2swf \
+            -p swf2apt
+
+      - name: Package binaries
+        run: |
+          mkdir -p apttools-android-arm64
+          cp target/aarch64-linux-android/release/aptinfo apttools-android-arm64/
+          cp target/aarch64-linux-android/release/apt2swf apttools-android-arm64/
+          cp target/aarch64-linux-android/release/swf2apt apttools-android-arm64/
+          cd apttools-android-arm64
+          zip -9 ../apttools-android-arm64.zip *
+
+      - name: Upload Android binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: apttools-android-arm64
+          path: apttools-android-arm64.zip
+          retention-days: 30
