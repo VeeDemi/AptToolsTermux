@@ -1,4 +1,3 @@
-use serde::{Serialize, Deserialize};
 //! APT ActionScript bytecode: decoding and encoding of action streams.
 //!
 //! A stream is `[opcode: u8][payload]*` terminated by `End` (0x00). APT keeps
@@ -7,6 +6,7 @@ use serde::{Serialize, Deserialize};
 //! unaligned. EA adds shorthand opcodes (0x56-0x77) and constant-dictionary
 //! variants (0xA1-0xB9).
 
+use serde::{Serialize, Deserialize};
 use crate::error::Error;
 use crate::io::{Arena, Cursor, Deferred, Patch};
 use crate::types::{Value, FUNC_POOL_ARRAY_MAGIC, FUNC_POOL_ITEMS_MAGIC};

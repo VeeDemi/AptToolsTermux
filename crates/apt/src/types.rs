@@ -1,7 +1,7 @@
-use serde::{Serialize, Deserialize};
 //! In-memory data model for an APT movie, independent of the on-disk layout
 //! (pointer size / decoupled variant).
 
+use serde::{Serialize, Deserialize};
 use crate::actions::ActionStream;
 
 /// Pointer size an `.apt`/`.const` pair was built for.
